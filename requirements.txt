@@ -8,4 +8,5 @@ arxiv
 llama-index-tools-tavily-research
 crewai
 crewai-tools
+litellm
 gradio
