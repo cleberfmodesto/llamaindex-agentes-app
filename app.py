@@ -107,16 +107,15 @@ class GeminiAPIEmbedding(BaseEmbedding):
 
 
 # Configuração dos modelos LlamaIndex (Groq + Embeddings via API Gemini)
-llm_groq = Groq(model="openai/gpt-oss-120b", api_key=groq_key)
-llm_rapido = Groq(model="openai/gpt-oss-20b", api_key=groq_key)
+llm_groq = Groq(model="llama-3.3-70b-versatile", api_key=groq_key)
+llm_rapido = Groq(model="llama-3.1-8b-instant", api_key=groq_key)
 Settings.llm = llm_groq
 Settings.embed_model = GeminiAPIEmbedding(api_key=gemini_key)
 
-# Configuração do modelo CrewAI (NVIDIA)
+# Configuração do modelo CrewAI (Groq - rápido e leve para o plano Free)
 llm_crew = LLM(
-    model="openai/nvidia/nemotron-3-ultra-550b-a55b",
-    base_url="https://integrate.api.nvidia.com/v1",
-    api_key=nvidia_key,
+    model="groq/llama-3.3-70b-versatile",
+    api_key=groq_key,
 )
 
 
@@ -253,14 +252,6 @@ async def pesquisar_artigos(tema):
         llm=llm_crew,
     )
 
-    manager = Agent(
-        role="Gerente do projeto",
-        goal="Gerenciar a equipe com eficiência",
-        backstory="Gerente de projeto experiente que coordena os esforços da equipe",
-        allow_delegation=True,
-        llm=llm_crew,
-    )
-
     task = Task(
         description=f"Busque artigos científicos no arxiv sobre {tema}.",
         expected_output="5 artigos e seus respectivos links",
@@ -277,17 +268,17 @@ async def pesquisar_artigos(tema):
         description="Verifique se os artigos encontrados na web realmente são artigos científicos.",
         expected_output="5 artigos e seus respectivos links",
         agent=agente_verificacao,
+        context=[task1],
     )
 
-    crew_hierarquica = Crew(
+    crew_sequencial = Crew(
         agents=[agent, agent_web, agente_verificacao],
         tasks=[task, task1, task2],
-        manager_agent=manager,
-        process=Process.hierarchical,
+        process=Process.sequential,
         verbose=False,
     )
 
-    result = await crew_hierarquica.kickoff_async()
+    result = await crew_sequencial.kickoff_async()
     return str(result)
 
 
@@ -299,7 +290,7 @@ async def pergunta(query):
             "Nunca responda com base apenas no seu conhecimento interno. Ao listar ou enumerar itens, coloque cada item "
             "em um parágrafo separado (com linha em branco entre eles), sem agrupar vários itens em uma única linha ou tabela."
         ),
-        verbose=True,
+        verbose=False,
     )
     response = await agente.run(query)
     return str(response)
@@ -328,4 +319,6 @@ app = gr.TabbedInterface(
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 7860))
-    app.launch(server_name="0.0.0.0", server_port=port, theme=gr.themes.Glass())
+    app.queue(default_concurrency_limit=1).launch(
+        server_name="0.0.0.0", server_port=port, theme=gr.themes.Glass()
+    )
