@@ -107,14 +107,14 @@ class GeminiAPIEmbedding(BaseEmbedding):
 
 
 # Configuração dos modelos LlamaIndex (Groq + Embeddings via API Gemini)
-llm_groq = Groq(model="llama-3.3-70b-versatile", api_key=groq_key)
-llm_rapido = Groq(model="llama-3.1-8b-instant", api_key=groq_key)
+llm_groq = Groq(model="openai/gpt-oss-20b", api_key=groq_key)
+llm_rapido = Groq(model="openai/gpt-oss-20b", api_key=groq_key)
 Settings.llm = llm_groq
 Settings.embed_model = GeminiAPIEmbedding(api_key=gemini_key)
 
 # Configuração do modelo CrewAI (Groq - rápido e leve para o plano Free)
 llm_crew = LLM(
-    model="groq/llama-3.3-70b-versatile",
+    model="groq/llama-3.1-8b-instant",
     api_key=groq_key,
 )
 
