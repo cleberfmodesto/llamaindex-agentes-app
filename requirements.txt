@@ -1,0 +1,11 @@
+python-dotenv
+requests
+pydantic
+llama_index
+llama-index-readers-file
+llama-index-llms-groq
+arxiv
+llama-index-tools-tavily-research
+crewai
+crewai-tools
+gradio
